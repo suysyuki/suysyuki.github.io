@@ -6,6 +6,9 @@
 <title>德州撲克成績</title>
 <meta name="description" content="德州撲克成績紀錄：現金桌業績獎金、自己的 CASH 與錦標賽分潤統計。">
 <meta name="theme-color" content="#050b18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -14,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="撲克成績">
 <style>
 :root{--bg:#04070f;--panel:rgba(14,12,10,.90);--panel2:rgba(26,21,14,.94);--line:#6b5a2a;--text:#f6f1df;--muted:#aebad2;--gold:#d4af37;--green:#3ddc97;--red:#ff7a7a;--chip:#1c160d}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;background:radial-gradient(1000px 520px at 50% -8%,rgba(212,175,55,.34),transparent 60%),radial-gradient(900px 700px at 85% 18%,rgba(146,104,32,.28),transparent 60%),radial-gradient(800px 600px at 8% 82%,rgba(90,64,20,.30),transparent 60%),linear-gradient(180deg,#171208,#070503 55%,#020202);background-attachment:fixed;color:var(--text)}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:15.5px;line-height:1.6;letter-spacing:.01em;background:radial-gradient(1000px 520px at 50% -8%,rgba(212,175,55,.34),transparent 60%),radial-gradient(900px 700px at 85% 18%,rgba(146,104,32,.28),transparent 60%),radial-gradient(800px 600px at 8% 82%,rgba(90,64,20,.30),transparent 60%),linear-gradient(180deg,#171208,#070503 55%,#020202);background-attachment:fixed;color:var(--text)}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:12px 0 18px}
 h1{font-size:clamp(28px,5vw,42px);margin:0;letter-spacing:.02em}h1 span{color:var(--gold)}
@@ -23,11 +26,11 @@ button,.btn{background:var(--gold);color:#1a1405;border:0;border-radius:999px;pa
 button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}@media(max-width:760px){.hero{grid-template-columns:1fr}}
-.big{font-size:clamp(36px,7vw,56px);font-weight:800;line-height:1.1}.pos{color:var(--green)}.neg{color:var(--red)}
+.big{font-size:clamp(34px,7vw,52px);font-weight:900;line-height:1.15;font-family:"Noto Serif TC","PingFang TC",serif}.pos{color:var(--green)}.neg{color:var(--red)}
 .label{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
 .kpi .value{font-size:28px;font-weight:800;margin:6px 0}.kpi p{color:var(--muted);margin:4px 0;font-size:14px;line-height:1.55}
-h2{margin:0 0 12px;font-size:20px}table{width:100%;border-collapse:collapse;font-size:14px}
+h2{margin:0 0 12px;font-size:19px;font-family:"Noto Serif TC","PingFang TC",serif;letter-spacing:.04em}table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:600}
 th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
 .bar-row{display:grid;grid-template-columns:74px 1fr 96px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
@@ -36,8 +39,8 @@ th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button{background:var(--chip);color:var(--text);border:1px solid var(--line);padding:8px 14px}
 .controls button.active{background:var(--gold);color:#1a1405}
 input,select{background:#171208;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px}
-.note{color:var(--muted);font-size:13px;line-height:1.7}.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.tiers{grid-template-columns:repeat(2,1fr)}}
-.tier{background:#171208;border:1px solid var(--line);border-radius:14px;padding:12px}.tier b{color:var(--gold);font-size:20px}
+.note{color:var(--muted);font-size:13px;line-height:1.7}.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media(max-width:760px){.tiers{grid-template-columns:repeat(2,1fr)}}
+.tier{background:#171208;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.5;color:var(--muted)}.tier b{color:var(--gold);font-size:15px}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px;line-height:1.8}
 #installHelp{display:none}
 #fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
@@ -62,7 +65,7 @@ body::after{content:"⚡  ♠  ⚡";position:fixed;left:0;right:0;bottom:4vh;tex
  font-size:clamp(20px,5vw,40px);letter-spacing:1.2em;color:rgba(212,175,55,.12);pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
 .card{backdrop-filter:blur(10px);border-color:rgba(212,175,55,.35);box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(212,175,55,.18)}
-h1{font-family:Georgia,"Microsoft JhengHei","PingFang TC",serif;letter-spacing:.06em}
+h1{font-family:"Noto Serif TC",Georgia,"PingFang TC",serif;letter-spacing:.06em}
 h2{color:var(--gold);letter-spacing:.04em}
 .eyebrow{color:var(--gold);letter-spacing:.42em;font-size:12px;font-weight:700;margin-bottom:6px}
 
@@ -89,7 +92,7 @@ button,input,select{min-height:44px}
  .controls input{flex:1 1 100%;order:5}
  .controls select{flex:1 1 calc(50% - 8px);order:6}
  #sortBtn{flex:1 1 calc(50% - 8px);order:7}
- .tiers{gap:8px}.tier{padding:12px 10px;font-size:13px;line-height:1.6}
+ .tiers{gap:6px}.tier{padding:7px 8px;font-size:12px;line-height:1.5}
  /* tables become stacked cards */
  .scroll{overflow:visible}
  table.cardtable,table.cardtable tbody,table.cardtable tr,table.cardtable td{display:block;width:100%}
@@ -122,15 +125,21 @@ button,input,select{min-height:44px}
 
 <section class="grid" id="kpis"></section>
 
-<section class="card"><h2>業績獎金級距（每月歸零、分段累進）</h2>
-  <div class="tiers">
-    <div class="tier">月營利 0–10,000<br><b>0%</b></div>
-    <div class="tier">10,000–50,000 段<br><b>20%</b></div>
-    <div class="tier">50,000–100,000 段<br><b>50%</b></div>
-    <div class="tier">100,000 以上段<br><b>75%</b></div>
+<section class="card"><h2>明細</h2>
+  <div class="controls" id="filters">
+    <button data-cat="all" class="active">全部</button>
+    <button data-cat="cash">現金桌 Cash</button>
+    <button data-cat="own">自己的 CASH</button>
+    <button data-cat="tourn">錦標賽</button>
+    <input id="q" type="search" placeholder="搜尋場地／賽事">
+    <select id="monthSel"><option value="">全部月份</option></select>
+    <button id="sortBtn" class="ghost">日期：新到舊</button>
   </div>
-  <p class="note">自己的 CASH 與錦標賽為 40/30/30 分潤（我 40%、老大與卡姐各 30%）。服務費僅列示，未再從淨盈虧扣除。</p>
+  <p class="note" id="recSummary"></p>
+  <div class="scroll"><table id="recTable" class="cardtable"></table></div>
 </section>
+
+
 
 <section class="card"><h2>每月表現</h2><div id="monthBars"></div>
   <div class="scroll"><table id="monthTable" class="cardtable"></table></div></section>
@@ -144,25 +153,25 @@ button,input,select{min-height:44px}
   <div id="chart"></div>
   <p class="note" id="chartInfo">點圖表可看該日期的累計金額。業績獎金於每月最後一場現金桌後計入。</p></section>
 
+
+
+
+
+<section class="card"><h2>業績獎金級距（每月歸零、分段累進）</h2>
+  <div class="tiers">
+    <div class="tier">月營利 0–10,000<br><b>0%</b></div>
+    <div class="tier">10,000–50,000 段<br><b>20%</b></div>
+    <div class="tier">50,000–100,000 段<br><b>50%</b></div>
+    <div class="tier">100,000 以上段<br><b>75%</b></div>
+  </div>
+  <p class="note">自己的 CASH 與錦標賽為 40/30/30 分潤（我 40%、老大與卡姐各 30%）。服務費僅列示，未再從淨盈虧扣除。</p>
+</section>
+
 <section class="card"><h2>場地比較（自己的 CASH＋錦標賽）</h2>
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">現金桌 Cash 全在 Eagle。場次少的場地僅供參考。</p></section>
 
-<section class="card"><h2>明細</h2>
-  <div class="controls" id="filters">
-    <button data-cat="all" class="active">全部</button>
-    <button data-cat="cash">現金桌 Cash</button>
-    <button data-cat="own">自己的 CASH</button>
-    <button data-cat="tourn">錦標賽</button>
-    <input id="q" type="search" placeholder="搜尋場地／賽事">
-    <select id="monthSel"><option value="">全部月份</option></select>
-    <button id="sortBtn" class="ghost">依日期排序</button>
-  </div>
-  <p class="note" id="recSummary"></p>
-  <div class="scroll"><table id="recTable" class="cardtable"></table></div>
-</section>
-
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v14</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v15</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -368,7 +377,7 @@ const records=[
  ...DATA.cash.map(r=>({id:r.id,cat:"cash",catName:"現金桌",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:null})),
  ...DATA.own_cash.map(r=>({id:r.id,cat:"own",catName:"自己的CASH",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:r.net*0.4})),
  ...DATA.tournament.map(r=>({id:r.id,cat:"tourn",catName:"錦標賽",date:r.date,name:r.name+"（"+r.venue+"）",level:"",buy:r.cost,out:r.prize,net:r.net,hours:null,my:r.net*0.4}))
-].sort((a,b)=>a.date.localeCompare(b.date));
+].sort((a,b)=>b.date.localeCompare(a.date));
 let curCat="all", sortByNet=false;
 const monthSel=document.getElementById("monthSel");
 monthSel.innerHTML='<option value="">全部月份</option>';
@@ -387,7 +396,7 @@ document.querySelectorAll("#filters button[data-cat]").forEach(b=>b.onclick=()=>
   b.classList.add("active");curCat=b.dataset.cat;renderRecords();});
 document.getElementById("q").oninput=renderRecords;
 monthSel.onchange=renderRecords;
-document.getElementById("sortBtn").onclick=e=>{sortByNet=!sortByNet;e.target.textContent=sortByNet?"依淨盈虧排序":"依日期排序";renderRecords();};
+document.getElementById("sortBtn").onclick=e=>{sortByNet=!sortByNet;e.target.textContent=sortByNet?"依淨盈虧排序":"日期：新到舊";renderRecords();};
 renderRecords();
 
 }
@@ -419,7 +428,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v14 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v15 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -572,7 +581,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v14 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v15 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
