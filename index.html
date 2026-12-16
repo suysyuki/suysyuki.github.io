@@ -40,6 +40,10 @@ input,select{background:#08241b;color:var(--text);border:1px solid var(--line);b
 .tier{background:#08241b;border:1px solid var(--line);border-radius:14px;padding:12px}.tier b{color:var(--gold);font-size:20px}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px;line-height:1.8}
 #installHelp{display:none}
+#chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:6px 0 2px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#chartInfo{min-height:22px}
 /* --- mobile polish --- */
 html{-webkit-text-size-adjust:100%}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -104,6 +108,15 @@ button,input,select{min-height:44px}
 
 <section class="card"><h2>每月表現</h2><div id="monthBars"></div>
   <div class="scroll"><table id="monthTable" class="cardtable"></table></div></section>
+
+<section class="card"><h2>累計盈虧曲線</h2>
+  <div class="controls" id="chartModes">
+    <button data-mode="my" class="active">我的總盈虧</button>
+    <button data-mode="cat">三類別整體</button>
+  </div>
+  <div class="legend" id="chartLegend"></div>
+  <div id="chart"></div>
+  <p class="note" id="chartInfo">點圖表可看該日期的累計金額。業績獎金於每月最後一場現金桌後計入。</p></section>
 
 <section class="card"><h2>場地比較（自己的 CASH＋錦標賽）</h2>
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
@@ -180,6 +193,91 @@ document.getElementById("monthTable").innerHTML =
  `<tr><th>月份</th><th>現金桌</th><th>業績獎金</th><th>自己的 CASH</th><th>錦標賽</th></tr>` +
  monthKeys.map(m=>`<tr><td data-label="月份">${m}</td><td data-label="現金桌" class="${cls(months[m].cash)}">${fmt(months[m].cash)}</td><td data-label="業績獎金" class="pos">${fmt(bonus(months[m].cash))}</td><td data-label="自己的 CASH" class="${cls(months[m].own)}">${fmt(months[m].own)}</td><td data-label="錦標賽" class="${cls(months[m].tourn)}">${fmt(months[m].tourn)}</td></tr>`).join("") +
  `<tr><td data-label="月份"><b>合計</b></td><td data-label="現金桌"><b>${fmt(cashNet)}</b></td><td data-label="業績獎金"><b>${fmt(bonusTotal)}</b></td><td data-label="自己的 CASH"><b>${fmt(ownNet)}</b></td><td data-label="錦標賽"><b>${fmt(tournNet)}</b></td></tr>`;
+
+
+// cumulative line chart
+function cumSeries(events){
+  const ev=[...events].sort((a,b)=>a.date.localeCompare(b.date));
+  let total=0; const pts=[];
+  if(ev.length) pts.push({date:ev[0].date,value:0});
+  ev.forEach(e=>{total+=e.delta;pts.push({date:e.date,value:total});});
+  return pts;
+}
+const bonusEvents=monthKeys.filter(m=>months[m].cashN>0).map(m=>{
+  const dates=DATA.cash.filter(r=>r.date.startsWith(m)).map(r=>r.date).sort();
+  return {date:dates[dates.length-1],delta:bonus(months[m].cash)};
+});
+const mySeries=[{name:"我的總盈虧",color:"#d4af37",points:cumSeries([
+  ...DATA.own_cash.map(r=>({date:r.date,delta:r.net*0.4})),
+  ...DATA.tournament.map(r=>({date:r.date,delta:r.net*0.4})),
+  ...bonusEvents])}];
+const catSeries=[
+ {name:"現金桌 Cash",color:"#3ddc97",points:cumSeries(DATA.cash.map(r=>({date:r.date,delta:r.net})))},
+ {name:"自己的 CASH",color:"#ff7a7a",points:cumSeries(DATA.own_cash.map(r=>({date:r.date,delta:r.net})))},
+ {name:"錦標賽",color:"#6ab8ff",points:cumSeries(DATA.tournament.map(r=>({date:r.date,delta:r.net})))}
+];
+let chartMode="my";
+function drawChart(){
+  const series=chartMode==="my"?mySeries:catSeries;
+  const W=820,H=380,L=64,R=92,T=18,B=38;
+  const all=series.flatMap(x=>x.points);
+  const t0=Math.min(...all.map(p=>Date.parse(p.date))), t1=Math.max(...all.map(p=>Date.parse(p.date)));
+  let yMin=Math.min(0,...all.map(p=>p.value)), yMax=Math.max(0,...all.map(p=>p.value));
+  const pad=(yMax-yMin)*0.08||1000; yMin-=pad; yMax+=pad;
+  const X=d=>L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R);
+  const Y=v=>T+(yMax-v)/(yMax-yMin)*(H-T-B);
+  const short=v=>Math.abs(v)>=1000?Math.round(v/1000)+"k":String(Math.round(v));
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="累計盈虧曲線">`;
+  for(let i=0;i<=4;i++){const v=yMin+(yMax-yMin)*i/4,y=Y(v);
+    svg+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1f5240" stroke-width="1"/>`
+        +`<text x="${L-8}" y="${y+4}" fill="#b9c8bf" font-size="13" text-anchor="end">${short(v)}</text>`;}
+  svg+=`<line x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}" stroke="#b9c8bf" stroke-width="1.5"/>`;
+  // month ticks
+  const d0=new Date(t0); let cur=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1));
+  while(cur.getTime()<=t1){
+    if(cur.getTime()>=t0){const x=X(cur.toISOString().slice(0,10));
+      svg+=`<text x="${x}" y="${H-12}" fill="#b9c8bf" font-size="13" text-anchor="middle">${cur.getUTCMonth()+1}月</text>`;}
+    cur=new Date(Date.UTC(cur.getUTCFullYear(),cur.getUTCMonth()+1,1));
+  }
+  series.forEach(sr=>{
+    const d=sr.points.map((p,i)=>(i?"L":"M")+X(p.date).toFixed(1)+" "+Y(p.value).toFixed(1)).join(" ");
+    const last=sr.points[sr.points.length-1];
+    svg+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+        +`<circle cx="${X(last.date)}" cy="${Y(last.value)}" r="5" fill="${sr.color}"/>`
+        +`<text x="${X(last.date)+10}" y="${Y(last.value)+4}" fill="${sr.color}" font-size="14" font-weight="700">${fmt(last.value)}</text>`;
+  });
+  svg+=`<line id="chartCursor" y1="${T}" y2="${H-B}" stroke="#f4f1e6" stroke-width="1" stroke-dasharray="4 4" opacity="0"/>`
+      +`<rect id="chartHit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;
+  document.getElementById("chart").innerHTML=svg;
+  document.getElementById("chartLegend").innerHTML=series.map(sr=>
+    `<span><i style="background:${sr.color}"></i>${sr.name} ${fmt(sr.points[sr.points.length-1].value)}</span>`).join("");
+  const hit=document.getElementById("chartHit"), cursor=document.getElementById("chartCursor");
+  const info=document.getElementById("chartInfo");
+  function onMove(e){
+    const rect=hit.ownerSVGElement.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width*W;
+    const t=t0+(x-L)/(W-L-R)*(t1-t0);
+    let best=null;
+    series.forEach(sr=>sr.points.forEach(p=>{
+      const diff=Math.abs(Date.parse(p.date)-t);
+      if(!best||diff<best.diff) best={diff,date:p.date};
+    }));
+    if(!best) return;
+    cursor.setAttribute("x1",X(best.date));cursor.setAttribute("x2",X(best.date));cursor.setAttribute("opacity","0.7");
+    const vals=series.map(sr=>{
+      let v=0;sr.points.forEach(p=>{if(p.date<=best.date)v=p.value;});
+      return `${sr.name} ${fmt(v)}`;
+    });
+    info.textContent=best.date+"："+vals.join(" · ");
+  }
+  hit.addEventListener("pointermove",onMove);
+  hit.addEventListener("pointerdown",onMove);
+}
+document.querySelectorAll("#chartModes button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#chartModes button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");chartMode=b.dataset.mode;drawChart();
+});
+drawChart();
 
 // venues
 const venues={};
