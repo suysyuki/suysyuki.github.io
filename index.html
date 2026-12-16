@@ -162,7 +162,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="recTable" class="cardtable"></table></div>
 </section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>別人打開只能看，只有輸入鑰匙的你能修改。<br><span id="verInfo">版本 v11</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>別人打開只能看，只有輸入鑰匙的你能修改。<br><span id="verInfo">版本 v12</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -419,7 +419,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v11 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v12 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -472,13 +472,15 @@ $("tokenSave").onclick=async()=>{
   setToken(v);
   $("tokenMsg").textContent="檢查鑰匙中…";
   try{
-    await ghFetch(`/repos/${GH.owner}/${GH.repo}`);
+    const repo=await ghFetch(`/repos/${GH.owner}/${GH.repo}`);
+    if(repo.permissions&&repo.permissions.push===false)
+      throw new Error("這把鑰匙只能看、不能改，請複製新建立的鑰匙再貼一次。");
     $("tokenModal").hidden=true;$("fToken").value="";$("tokenMsg").textContent="";
     toast("鑰匙設定完成，可以編輯了");
     if(pendingAction){const f=pendingAction;pendingAction=null;f();}
   }catch(e){
     clearToken();
-    $("tokenMsg").textContent="鑰匙不正確或權限不足，請確認 Contents 是 Read and write，再試一次。";
+    $("tokenMsg").textContent=e.message&&e.message.includes("只能看")?e.message:"鑰匙不正確或權限不足（"+e.message+"），請複製新鑰匙再試一次。";
   }
 };
 function syncFormRows(){
@@ -562,7 +564,7 @@ $("editorSave").onclick=async()=>{
     $("editorModal").hidden=true;
     toast("儲存完成，統計已更新");
   }catch(e){
-    toast("儲存失敗，鑰匙可能過期，請重新設定");
+    toast("儲存失敗（"+e.message+"），請重新設定鑰匙");
     if(String(e.message).includes("401")||String(e.message).includes("403")){
       clearToken();
     }
@@ -573,7 +575,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v11 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v12 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
