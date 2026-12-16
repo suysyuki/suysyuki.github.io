@@ -162,7 +162,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="recTable" class="cardtable"></table></div>
 </section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>別人打開只能看，只有輸入鑰匙的你能修改。</footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>別人打開只能看，只有輸入鑰匙的你能修改。<br><span id="verInfo">版本 v10</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -402,7 +402,12 @@ let editing=null, pendingAction=null;
 const $=id=>document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;
   clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3200);}
+let memoryToken="";
+(function(){const m=location.hash.match(/key=([^&]+)/);
+  if(m){memoryToken=decodeURIComponent(m[1]);
+    history.replaceState(null,"",location.pathname+location.search);}})();
 function getToken(){
+  if(memoryToken) return memoryToken;
   let t="";
   try{t=localStorage.getItem("poker_gh_token")||"";}catch(e){}
   if(!t){
@@ -412,6 +417,7 @@ function getToken(){
   return t;
 }
 function setToken(v){
+  memoryToken=v;
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -419,6 +425,7 @@ function setToken(v){
     .then(c=>c.put("/__poker_token__",new Response(v))).catch(()=>{});
 }
 function clearToken(){
+  memoryToken="";
   try{localStorage.removeItem("poker_gh_token");}catch(e){}
   document.cookie="poker_gh_token=; max-age=0; path=/; SameSite=Lax; Secure";
   if(window.caches) caches.delete("poker-token").catch(()=>{});
@@ -561,6 +568,11 @@ $("editorSave").onclick=async()=>{
     $("editorSave").disabled=false;$("editorSave").textContent="儲存";
   }
 };
+
+loadToken().then(t=>{
+  const el=document.getElementById("verInfo");
+  if(el) el.textContent="版本 v10 · 鑰匙狀態："+(t?"已設定":"未設定");
+});
 
 // PWA install
 let deferred=null;
