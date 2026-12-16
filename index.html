@@ -194,12 +194,10 @@ button,input,select{min-height:44px}
  <div class="sheet">
   <h2>第一次設定鑰匙</h2>
   <p class="note">為了讓 App 能把紀錄存回你的 GitHub，需要一把只屬於這個網站的鑰匙，設定一次就好，鑰匙只存在你的手機裡。</p>
-  <p class="note">1. 點下面按鈕到 GitHub 建立鑰匙（會要求登入 suysyuki）。<br>
-  2. Token name 填 <b>poker-app</b>，Expiration 選最長。<br>
-  3. Repository access 選 <b>Only select repositories</b>，勾 <b>suysyuki.github.io</b>。<br>
-  4. Permissions 裡把 <b>Contents</b> 改成 <b>Read and write</b>。<br>
-  5. 按 Generate token，複製那串鑰匙，貼回下面。</p>
-  <p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">到 GitHub 建立鑰匙</a></p>
+  <p class="note">1. 點下面按鈕到 GitHub（會要求登入 suysyuki），名稱、期限和權限都已幫你填好，不用改。<br>
+  2. Repository access 選 <b>Only select repositories</b>，勾 <b>suysyuki.github.io</b>。<br>
+  3. 按最下面的 <b>Generate token</b>，複製那串鑰匙，貼回下面。</p>
+  <p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=poker-app&description=Poker+app+records&target_name=suysyuki&expires_in=365&contents=write">到 GitHub 建立鑰匙</a></p>
   <label>貼上鑰匙<input id="fToken" type="password" autocomplete="off" placeholder="github_pat_..."></label>
   <p class="note" id="tokenMsg"></p>
   <div class="sheetBtns">
@@ -404,7 +402,24 @@ let editing=null, pendingAction=null;
 const $=id=>document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;
   clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3200);}
-function getToken(){return localStorage.getItem("poker_gh_token")||"";}
+function getToken(){
+  let t="";
+  try{t=localStorage.getItem("poker_gh_token")||"";}catch(e){}
+  if(!t){
+    const m=document.cookie.match(/(?:^|; )poker_gh_token=([^;]*)/);
+    if(m) t=decodeURIComponent(m[1]);
+  }
+  return t;
+}
+function setToken(v){
+  try{setToken(v);}catch(e){}
+  document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
+  if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+}
+function clearToken(){
+  try{clearToken();}catch(e){}
+  document.cookie="poker_gh_token=; max-age=0; path=/; SameSite=Lax; Secure";
+}
 function b64enc(str){return btoa(unescape(encodeURIComponent(str)));}
 function b64dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,""))));}
 async function ghFetch(path,opts={}){
@@ -430,7 +445,7 @@ $("tokenCancel").onclick=()=>{$("tokenModal").hidden=true;pendingAction=null;};
 $("tokenSave").onclick=async()=>{
   const v=$("fToken").value.trim();
   if(!v){$("tokenMsg").textContent="請先貼上鑰匙。";return;}
-  localStorage.setItem("poker_gh_token",v);
+  setToken(v);
   $("tokenMsg").textContent="檢查鑰匙中…";
   try{
     await ghFetch(`/repos/${GH.owner}/${GH.repo}`);
@@ -438,7 +453,7 @@ $("tokenSave").onclick=async()=>{
     toast("鑰匙設定完成，可以編輯了");
     if(pendingAction){const f=pendingAction;pendingAction=null;f();}
   }catch(e){
-    localStorage.removeItem("poker_gh_token");
+    clearToken();
     $("tokenMsg").textContent="鑰匙不正確或權限不足，請確認 Contents 是 Read and write，再試一次。";
   }
 };
@@ -525,7 +540,7 @@ $("editorSave").onclick=async()=>{
   }catch(e){
     toast("儲存失敗，鑰匙可能過期，請重新設定");
     if(String(e.message).includes("401")||String(e.message).includes("403")){
-      localStorage.removeItem("poker_gh_token");
+      clearToken();
     }
   }finally{
     $("editorSave").disabled=false;$("editorSave").textContent="儲存";
