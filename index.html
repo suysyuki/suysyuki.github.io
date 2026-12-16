@@ -336,7 +336,13 @@ document.getElementById("helpBtn").onclick=()=>{
   const el=document.getElementById("installHelp");
   el.style.display=el.style.display==="block"?"none":"block";
 };
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(refreshing) return; refreshing=true; location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then(reg=>reg.update()).catch(()=>{});
+}
 </script>
 </body>
 </html>
