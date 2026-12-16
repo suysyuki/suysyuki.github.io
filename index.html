@@ -162,7 +162,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="recTable" class="cardtable"></table></div>
 </section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>別人打開只能看，只有輸入鑰匙的你能修改。<br><span id="verInfo">版本 v13</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v14</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -419,7 +419,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v13 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v14 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -460,10 +460,7 @@ async function saveData(mutator,message){
   DATA=data;renderAll();
 }
 function needToken(next){
-  loadToken().then(t=>{
-    if(t){next();return;}
-    pendingAction=next;$("tokenModal").hidden=false;
-  });
+  alert("新增／編輯紀錄請告訴布丁，布丁會幫你更新網站。\n\n範例：\n12/16 Eagle 3400 買入10000 帶出15000 2小時\n12/16 華人錦標賽 買入3000 獎金0");
 }
 $("tokenCancel").onclick=()=>{$("tokenModal").hidden=true;pendingAction=null;};
 $("tokenSave").onclick=async()=>{
@@ -575,7 +572,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v13 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v14 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
