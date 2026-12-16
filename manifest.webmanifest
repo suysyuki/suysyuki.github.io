@@ -1,0 +1,18 @@
+{
+  "name": "德州撲克成績",
+  "short_name": "撲克成績",
+  "lang": "zh-Hant",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#071f18",
+  "theme_color": "#0b3d2e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
