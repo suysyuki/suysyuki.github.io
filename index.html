@@ -137,6 +137,7 @@ button,input,select{min-height:44px}
   </div>
   <p class="note" id="recSummary"></p>
   <div class="scroll"><table id="recTable" class="cardtable"></table></div>
+  <div style="text-align:center;margin-top:12px"><button id="moreBtn" class="ghost">顯示更多</button></div>
 </section>
 
 
@@ -171,7 +172,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">現金桌 Cash 全在 Eagle。場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v15</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v16</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -378,7 +379,7 @@ const records=[
  ...DATA.own_cash.map(r=>({id:r.id,cat:"own",catName:"自己的CASH",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:r.net*0.4})),
  ...DATA.tournament.map(r=>({id:r.id,cat:"tourn",catName:"錦標賽",date:r.date,name:r.name+"（"+r.venue+"）",level:"",buy:r.cost,out:r.prize,net:r.net,hours:null,my:r.net*0.4}))
 ].sort((a,b)=>b.date.localeCompare(a.date));
-let curCat="all", sortByNet=false;
+let curCat="all", sortByNet=false, showAll=false;
 const monthSel=document.getElementById("monthSel");
 monthSel.innerHTML='<option value="">全部月份</option>';
 monthKeys.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;monthSel.appendChild(o);});
@@ -386,16 +387,21 @@ function renderRecords(){
   const q=document.getElementById("q").value.trim().toLowerCase(), mo=monthSel.value;
   let rows=records.filter(r=>(curCat==="all"||r.cat===curCat)&&(!mo||r.date.startsWith(mo))&&(!q||String(r.name).toLowerCase().includes(q)));
   if(sortByNet) rows=[...rows].sort((a,b)=>b.net-a.net);
-  document.getElementById("recSummary").textContent=`共 ${rows.length} 筆，整體淨盈虧 ${fmt(sum(rows.map(r=>r.net)))}`;
+  const shown=showAll?rows:rows.slice(0,10);
+  document.getElementById("recSummary").textContent=`共 ${rows.length} 筆，整體淨盈虧 ${fmt(sum(rows.map(r=>r.net)))}`+(rows.length>10?`（顯示 ${shown.length} 筆）`:"");
+  const mb=document.getElementById("moreBtn");
+  mb.style.display=rows.length>10?"":"none";
+  mb.textContent=showAll?"收起，只看最近 10 筆":`顯示全部 ${rows.length} 筆`;
   document.getElementById("recTable").innerHTML=
    `<tr><th>日期</th><th>類別</th><th>場地／賽事</th><th>級別</th><th>買入／成本</th><th>離桌／獎金</th><th>淨盈虧</th><th>我的部分</th><th>操作</th></tr>`+
-   rows.map(r=>`<tr><td data-label="日期">${r.date}</td><td data-label="類別">${r.catName}</td><td data-label="場地／賽事">${r.name??""}</td><td data-label="級別">${r.level??""}</td><td data-label="買入／成本">${money(r.buy||0)}</td><td data-label="離桌／獎金">${money(r.out||0)}</td><td data-label="淨盈虧" class="${cls(r.net)}">${fmt(r.net)}</td><td data-label="我的部分">${r.my===null?"獎金月結":fmt(r.my)}</td><td data-label="操作" class="rowBtns"><button onclick="editRecord('${r.cat}',${r.id})">編輯</button><button onclick="deleteRecord('${r.cat}',${r.id})">刪除</button></td></tr>`).join("");
+   shown.map(r=>`<tr><td data-label="日期">${r.date}</td><td data-label="類別">${r.catName}</td><td data-label="場地／賽事">${r.name??""}</td><td data-label="級別">${r.level??""}</td><td data-label="買入／成本">${money(r.buy||0)}</td><td data-label="離桌／獎金">${money(r.out||0)}</td><td data-label="淨盈虧" class="${cls(r.net)}">${fmt(r.net)}</td><td data-label="我的部分">${r.my===null?"獎金月結":fmt(r.my)}</td><td data-label="操作" class="rowBtns"><button onclick="editRecord('${r.cat}',${r.id})">編輯</button><button onclick="deleteRecord('${r.cat}',${r.id})">刪除</button></td></tr>`).join("");
 }
 document.querySelectorAll("#filters button[data-cat]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#filters button[data-cat]").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");curCat=b.dataset.cat;renderRecords();});
-document.getElementById("q").oninput=renderRecords;
-monthSel.onchange=renderRecords;
+  b.classList.add("active");curCat=b.dataset.cat;showAll=false;renderRecords();});
+document.getElementById("moreBtn").onclick=()=>{showAll=!showAll;renderRecords();};
+document.getElementById("q").oninput=()=>{showAll=false;renderRecords();};
+monthSel.onchange=()=>{showAll=false;renderRecords();};
 document.getElementById("sortBtn").onclick=e=>{sortByNet=!sortByNet;e.target.textContent=sortByNet?"依淨盈虧排序":"日期：新到舊";renderRecords();};
 renderRecords();
 
@@ -428,7 +434,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v15 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v16 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -581,7 +587,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v15 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v16 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
