@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>德州撲克成績</title>
 <meta name="description" content="德州撲克成績紀錄：現金桌業績獎金、自己的 CASH 與錦標賽分潤統計。">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#050b18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="撲克成績">
 <style>
-:root{--bg:#071f18;--panel:#0d2f24;--panel2:#123a2c;--line:#1f5240;--text:#f4f1e6;--muted:#b9c8bf;--gold:#d4af37;--green:#3ddc97;--red:#ff7a7a;--chip:#0b3d2e}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#17573f,var(--bg));color:var(--text)}
+:root{--bg:#04070f;--panel:rgba(10,18,32,.88);--panel2:rgba(16,29,56,.92);--line:#33477a;--text:#f6f1df;--muted:#aebad2;--gold:#d4af37;--green:#3ddc97;--red:#ff7a7a;--chip:#101d38}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;background:radial-gradient(1000px 520px at 50% -8%,rgba(212,175,55,.28),transparent 60%),radial-gradient(900px 700px at 85% 20%,rgba(38,84,180,.35),transparent 60%),radial-gradient(800px 600px at 10% 80%,rgba(20,60,120,.30),transparent 60%),linear-gradient(180deg,#071226,#04070f 55%,#02040a);background-attachment:fixed;color:var(--text)}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:12px 0 18px}
 h1{font-size:clamp(28px,5vw,42px);margin:0;letter-spacing:.02em}h1 span{color:var(--gold)}
@@ -31,15 +31,27 @@ h2{margin:0 0 12px;font-size:20px}table{width:100%;border-collapse:collapse;font
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:600}
 th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
 .bar-row{display:grid;grid-template-columns:74px 1fr 96px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.bar-track{height:18px;background:#08241b;border-radius:999px;position:relative;overflow:hidden}
+.bar-track{height:18px;background:#0a1428;border-radius:999px;position:relative;overflow:hidden}
 .bar{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--green)}.bar.negbar{background:var(--red)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button{background:var(--chip);color:var(--text);border:1px solid var(--line);padding:8px 14px}
 .controls button.active{background:var(--gold);color:#1a1405}
-input,select{background:#08241b;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px}
+input,select{background:#0a1428;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px}
 .note{color:var(--muted);font-size:13px;line-height:1.7}.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.tiers{grid-template-columns:repeat(2,1fr)}}
-.tier{background:#08241b;border:1px solid var(--line);border-radius:14px;padding:12px}.tier b{color:var(--gold);font-size:20px}
+.tier{background:#0a1428;border:1px solid var(--line);border-radius:14px;padding:12px}.tier b{color:var(--gold);font-size:20px}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px;line-height:1.8}
 #installHelp{display:none}
+/* Triton-inspired luxury backdrop */
+body::before{content:"TRITON";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+ font-family:Georgia,"Times New Roman",serif;font-size:clamp(72px,18vw,220px);font-weight:700;letter-spacing:.22em;
+ color:transparent;-webkit-text-stroke:1px rgba(212,175,55,.14);pointer-events:none;z-index:0;white-space:nowrap}
+body::after{content:"♠  ♥  ♦  ♣";position:fixed;left:0;right:0;bottom:4vh;text-align:center;
+ font-size:clamp(20px,5vw,40px);letter-spacing:1.2em;color:rgba(212,175,55,.12);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+.card{backdrop-filter:blur(10px);border-color:rgba(212,175,55,.35);box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(212,175,55,.18)}
+h1{font-family:Georgia,"Microsoft JhengHei","PingFang TC",serif;letter-spacing:.06em}
+h2{color:var(--gold);letter-spacing:.04em}
+.eyebrow{color:var(--gold);letter-spacing:.42em;font-size:12px;font-weight:700;margin-bottom:6px}
+
 #chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:6px 0 2px}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
@@ -68,7 +80,7 @@ button,input,select{min-height:44px}
  .scroll{overflow:visible}
  table.cardtable,table.cardtable tbody,table.cardtable tr,table.cardtable td{display:block;width:100%}
  table.cardtable tr:first-child{display:none}
- table.cardtable tr{background:#08241b;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+ table.cardtable tr{background:#0a1428;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
  table.cardtable td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:16px;white-space:normal;text-align:right}
  table.cardtable td::before{content:attr(data-label);color:var(--muted);font-size:13px;text-align:left;flex:0 0 auto}
  table.cardtable td:first-child{font-weight:700}
@@ -79,7 +91,7 @@ button,input,select{min-height:44px}
 <body>
 <div class="wrap">
 <header>
-  <div><h1>德州撲克<span>成績</span></h1><div class="sub">紀錄至 2026-12-15 · 共 183 筆 · 金額 TWD · 唯讀分享版</div></div>
+  <div><div class="eyebrow">TRITON STYLE · HIGH STAKES</div><h1>德州撲克<span>成績</span></h1><div class="sub">紀錄至 2026-12-15 · 共 183 筆 · 金額 TWD · 唯讀分享版</div></div>
   <div><button id="installBtn">安裝 App</button> <button class="ghost" id="helpBtn">安裝方式</button></div>
 </header>
 <div class="card" id="installHelp">
@@ -229,14 +241,14 @@ function drawChart(){
   const short=v=>Math.abs(v)>=1000?Math.round(v/1000)+"k":String(Math.round(v));
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="累計盈虧曲線">`;
   for(let i=0;i<=4;i++){const v=yMin+(yMax-yMin)*i/4,y=Y(v);
-    svg+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1f5240" stroke-width="1"/>`
-        +`<text x="${L-8}" y="${y+4}" fill="#b9c8bf" font-size="13" text-anchor="end">${short(v)}</text>`;}
+    svg+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#33477a" stroke-width="1"/>`
+        +`<text x="${L-8}" y="${y+4}" fill="#aebad2" font-size="13" text-anchor="end">${short(v)}</text>`;}
   svg+=`<line x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}" stroke="#b9c8bf" stroke-width="1.5"/>`;
   // month ticks
   const d0=new Date(t0); let cur=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1));
   while(cur.getTime()<=t1){
     if(cur.getTime()>=t0){const x=X(cur.toISOString().slice(0,10));
-      svg+=`<text x="${x}" y="${H-12}" fill="#b9c8bf" font-size="13" text-anchor="middle">${cur.getUTCMonth()+1}月</text>`;}
+      svg+=`<text x="${x}" y="${H-12}" fill="#aebad2" font-size="13" text-anchor="middle">${cur.getUTCMonth()+1}月</text>`;}
     cur=new Date(Date.UTC(cur.getUTCFullYear(),cur.getUTCMonth()+1,1));
   }
   series.forEach(sr=>{
