@@ -412,13 +412,26 @@ function getToken(){
   return t;
 }
 function setToken(v){
-  try{setToken(v);}catch(e){}
+  try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  if(window.caches) caches.open("poker-token")
+    .then(c=>c.put("/__poker_token__",new Response(v))).catch(()=>{});
 }
 function clearToken(){
-  try{clearToken();}catch(e){}
+  try{localStorage.removeItem("poker_gh_token");}catch(e){}
   document.cookie="poker_gh_token=; max-age=0; path=/; SameSite=Lax; Secure";
+  if(window.caches) caches.delete("poker-token").catch(()=>{});
+}
+async function loadToken(){
+  let t=getToken();
+  if(t) return t;
+  try{
+    const c=await caches.open("poker-token");
+    const r=await c.match("/__poker_token__");
+    if(r){t=await r.text();if(t)setToken(t);}
+  }catch(e){}
+  return t||"";
 }
 function b64enc(str){return btoa(unescape(encodeURIComponent(str)));}
 function b64dec(b64){return decodeURIComponent(escape(atob(b64.replace(/\n/g,""))));}
@@ -438,8 +451,10 @@ async function saveData(mutator,message){
   DATA=data;renderAll();
 }
 function needToken(next){
-  if(getToken()){next();return;}
-  pendingAction=next;$("tokenModal").hidden=false;
+  loadToken().then(t=>{
+    if(t){next();return;}
+    pendingAction=next;$("tokenModal").hidden=false;
+  });
 }
 $("tokenCancel").onclick=()=>{$("tokenModal").hidden=true;pendingAction=null;};
 $("tokenSave").onclick=async()=>{
