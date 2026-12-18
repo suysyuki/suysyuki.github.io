@@ -118,7 +118,7 @@ button,input,select{min-height:44px}
 
 <section class="hero">
   <div class="card"><div class="label">我的總盈虧</div><div class="big" id="myTotal"></div>
-    <p class="note" id="myBreakdown"></p></div>
+    <p class="note" id="myBreakdown"></p><p class="note" id="brNote" style="opacity:.75;font-size:13px"></p></div>
   <div class="card"><div class="label"><span id="monthLabel">本月業績獎金進度</span></div>
     <div class="big" id="monthBonus" style="font-size:40px"></div><p class="note" id="monthNote"></p></div>
 </section>
@@ -172,7 +172,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">現金桌 Cash 全在 Eagle。場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v16</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v17</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -245,6 +245,7 @@ const myTotal = bonusTotal + ownNet*0.4 + tournNet*0.4;
 document.getElementById("myTotal").innerHTML = `<span class="${cls(myTotal)}">${fmt(myTotal)}</span>`;
 document.getElementById("myBreakdown").textContent =
   `業績獎金 ${fmt(bonusTotal)} ＋ 自己的 CASH 40% ${fmt(ownNet*0.4)} ＋ 錦標賽 40% ${fmt(tournNet*0.4)}`;
+document.getElementById("brNote").textContent = `BR ${fmt(20000+(ownNet+tournNet)*0.4)}（起始 20,000，只計自己的 CASH＋錦標賽 40%）`;
 const _allDates=[...DATA.cash,...DATA.own_cash,...DATA.tournament].map(r=>r.date).sort();
 document.getElementById("subInfo").textContent=
   `紀錄至 ${_allDates[_allDates.length-1]} · 共 ${_allDates.length} 筆 · 金額 TWD`;
@@ -434,7 +435,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v16 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v17 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -587,7 +588,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v16 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v17 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
