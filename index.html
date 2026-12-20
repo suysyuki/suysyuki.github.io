@@ -116,6 +116,16 @@ button,input,select{min-height:44px}
 .rec.open .rec-detail{display:block}
 .rec-detail b{color:var(--text);font-weight:600}
 #toBottom{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+
+header{display:block;text-align:left;margin:12px 0 18px}
+.eyebrow{letter-spacing:.28em;white-space:normal}
+h1{white-space:nowrap}
+.rec-detail{padding:4px 2px 14px 56px;line-height:1.6}
+.rec-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px dashed rgba(107,90,42,.4)}
+.rec-row:last-child{border-bottom:0}
+.rec-row span{color:var(--muted)}
+.rec-row b{color:var(--text);font-weight:600;text-align:right}
+@media(max-width:760px){.rec-detail{padding-left:2px}}
 </style>
 </head>
 <body>
@@ -180,7 +190,7 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v21</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v22</span></footer>
 </div>
 
 <button id="toBottom" aria-label="到底部">↓ 到底部</button>
@@ -387,7 +397,7 @@ document.getElementById("venueTable").innerHTML =
 
 // records
 const records=[
- ...DATA.cash.map(r=>({id:r.id,cat:"cash",catName:"Eagle",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:null})),
+ ...DATA.cash.map(r=>({id:r.id,cat:"cash",catName:"Eagle",date:r.date,name:(r.level?String(r.level):r.venue),level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:null})),
  ...DATA.own_cash.map(r=>({id:r.id,cat:"own",catName:"自己的CASH",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:r.net*0.4})),
  ...DATA.tournament.map(r=>({id:r.id,cat:"tourn",catName:"錦標賽",date:r.date,name:r.name+"（"+r.venue+"）",level:"",buy:r.cost,out:r.prize,net:r.net,hours:null,my:r.net*0.4}))
 ].sort((a,b)=>b.date.localeCompare(a.date));
@@ -406,7 +416,15 @@ function renderRecords(){
   mb.textContent=showAll?"收起，只看最近 10 筆":`顯示全部 ${rows.length} 筆`;
   document.getElementById("recTable").innerHTML=
    shown.map(r=>`<div class="rec"><button class="rec-head" onclick="this.parentElement.classList.toggle('open')"><span class="rec-date">${r.date.slice(5)}</span><span class="rec-name">${r.name??""}</span><span class="rec-cat">${r.catName}</span><span class="rec-net ${cls(r.net)}">${fmt(r.net)}</span><span class="rec-arrow">▾</span></button>`+
-   `<div class="rec-detail">日期 <b>${r.date}</b>${r.level?` · 級別 <b>${r.level}</b>`:""}<br>買入／成本 <b>${money(r.buy||0)}</b> · 離桌／獎金 <b>${money(r.out||0)}</b>${r.hours?` · 時數 <b>${r.hours}</b>`:""}<br>淨盈虧 <b class="${cls(r.net)}">${fmt(r.net)}</b> · 我的部分 <b>${r.my===null?"獎金月結":fmt(r.my)}</b></div></div>`).join("");
+   `<div class="rec-detail">`+
+   `<div class="rec-row"><span>日期</span><b>${r.date}</b></div>`+
+   (r.level?`<div class="rec-row"><span>級別</span><b>${r.level}</b></div>`:"")+
+   `<div class="rec-row"><span>買入／成本</span><b>${money(r.buy||0)}</b></div>`+
+   `<div class="rec-row"><span>離桌／獎金</span><b>${money(r.out||0)}</b></div>`+
+   (r.hours?`<div class="rec-row"><span>時數</span><b>${r.hours} 小時</b></div>`:"")+
+   `<div class="rec-row"><span>淨盈虧</span><b class="${cls(r.net)}">${fmt(r.net)}</b></div>`+
+   `<div class="rec-row"><span>我的部分</span><b>${r.my===null?"獎金月結":fmt(r.my)}</b></div>`+
+   `</div></div>`).join("");
 }
 document.querySelectorAll("#filters button[data-cat]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#filters button[data-cat]").forEach(x=>x.classList.remove("active"));
@@ -446,7 +464,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v21 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v22 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -545,7 +563,10 @@ function openEditor(rec,catKey){
 }
 $("editorCancel").onclick=()=>$("editorModal").hidden=true;
 
-document.getElementById("toBottom").onclick=()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+const _tb=document.getElementById("toBottom");
+function _tbUpdate(){const nearBottom=window.innerHeight+window.scrollY>=document.body.scrollHeight-120;_tb.textContent=nearBottom?"↑ 回最上面":"↓ 到底部";_tb.dataset.mode=nearBottom?"top":"bottom";}
+_tb.onclick=()=>window.scrollTo({top:_tb.dataset.mode==="top"?0:document.body.scrollHeight,behavior:"smooth"});
+window.addEventListener("scroll",_tbUpdate,{passive:true});_tbUpdate();
 window.editRecord=(cat,id)=>needToken(()=>{
   const key=CATKEY[cat];
   const rec=DATA[key].find(r=>r.id===id);
@@ -599,7 +620,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v21 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v22 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
