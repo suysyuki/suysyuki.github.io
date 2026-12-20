@@ -2314,6 +2314,21 @@
       "net": -700,
       "note": "40/30/30",
       "id": 190
+    },
+    {
+      "date": "2026-12-19",
+      "venue": "CR",
+      "name": "超百",
+      "level": null,
+      "buy_in": 2000,
+      "rebuy": 0,
+      "cost": 2000,
+      "prize": 0,
+      "net": -2000,
+      "hours": null,
+      "service_fee": 0,
+      "note": null,
+      "id": 191
     }
   ]
 }
