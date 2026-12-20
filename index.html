@@ -81,8 +81,6 @@ button,input,select{min-height:44px}
  .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
  header{flex-direction:column;align-items:stretch;gap:10px;margin-top:6px}
  h1{font-size:32px}.sub{font-size:13px;line-height:1.6}
- header>div:last-child{display:flex;gap:8px}
- header button{flex:1;padding:12px 10px;font-size:15px}
  .card{padding:16px 14px;border-radius:16px;margin:12px 0}
  .big{font-size:44px}.kpi .value{font-size:30px}
  .grid{gap:0}.hero{gap:0}
@@ -131,6 +129,7 @@ header{display:block;text-align:left;margin:16px 0 18px;padding:18px;border:1px 
 header .eyebrow{letter-spacing:.32em;font-size:11px;margin:0 0 6px}
 header h1{font-size:34px;line-height:1.2;margin:0;white-space:nowrap}
 header .sub{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.6}
+header>div{display:block}
 </style>
 </head>
 <body>
@@ -195,7 +194,7 @@ header .sub{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.6}
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v23</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v24</span></footer>
 </div>
 
 <button id="toBottom" aria-label="到底部">↓ 到底部</button>
@@ -469,7 +468,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v23 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v24 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -625,7 +624,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v23 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v24 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
