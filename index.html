@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>德州撲克成績</title>
-<meta name="description" content="德州撲克成績紀錄：現金桌業績獎金、自己的 CASH 與錦標賽分潤統計。">
+<meta name="description" content="德州撲克成績紀錄：Eagle 業績獎金、自己的 CASH 與錦標賽分潤統計。">
 <meta name="theme-color" content="#050b18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ button,input,select{min-height:44px}
 <section class="card"><h2>明細</h2>
   <div class="controls" id="filters">
     <button data-cat="all" class="active">全部</button>
-    <button data-cat="cash">現金桌 Cash</button>
+    <button data-cat="cash">Eagle</button>
     <button data-cat="own">自己的 CASH</button>
     <button data-cat="tourn">錦標賽</button>
     <input id="q" type="search" placeholder="搜尋場地／賽事">
@@ -152,7 +152,7 @@ button,input,select{min-height:44px}
   </div>
   <div class="legend" id="chartLegend"></div>
   <div id="chart"></div>
-  <p class="note" id="chartInfo">點圖表可看該日期的累計金額。業績獎金於每月最後一場現金桌後計入。</p></section>
+  <p class="note" id="chartInfo">點圖表可看該日期的累計金額。我的總盈虧只計錦標賽＋自己的 CASH 分潤，不含 Eagle 業績獎金。</p></section>
 
 
 
@@ -170,9 +170,9 @@ button,input,select{min-height:44px}
 
 <section class="card"><h2>場地比較（自己的 CASH＋錦標賽）</h2>
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
-  <p class="note">現金桌 Cash 全在 Eagle。場次少的場地僅供參考。</p></section>
+  <p class="note">場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v17</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v18</span></footer>
 </div>
 
 <button id="fab" aria-label="新增紀錄">＋</button>
@@ -180,7 +180,7 @@ button,input,select{min-height:44px}
  <div class="sheet">
   <h2 id="editorTitle">新增紀錄</h2>
   <label>類別<select id="fCat">
-    <option value="cash">現金桌 Cash（業績獎金）</option>
+    <option value="cash">Eagle（業績獎金）</option>
     <option value="own_cash">自己的 CASH（40%）</option>
     <option value="tournament">錦標賽（40%）</option></select></label>
   <label>日期<input id="fDate" type="date"></label>
@@ -240,11 +240,14 @@ DATA.own_cash.forEach(r=>addMonth(r.date,"own",r.net));
 DATA.tournament.forEach(r=>addMonth(r.date,"tourn",r.net));
 const monthKeys = Object.keys(months).sort();
 const bonusTotal = sum(monthKeys.map(m=>bonus(months[m].cash)));
-const myTotal = bonusTotal + ownNet*0.4 + tournNet*0.4;
+const splitNet = ownNet + tournNet;
+const myTotal = splitNet*0.4;
 
 document.getElementById("myTotal").innerHTML = `<span class="${cls(myTotal)}">${fmt(myTotal)}</span>`;
-document.getElementById("myBreakdown").textContent =
-  `業績獎金 ${fmt(bonusTotal)} ＋ 自己的 CASH 40% ${fmt(ownNet*0.4)} ＋ 錦標賽 40% ${fmt(tournNet*0.4)}`;
+document.getElementById("myBreakdown").innerHTML =
+  `錦標賽＋自己的 CASH 合計 <b class="${cls(splitNet)}">${fmt(splitNet)}</b><br>` +
+  `我 40% <b class="${cls(myTotal)}">${fmt(myTotal)}</b> · 老大 30% <b class="${cls(splitNet*0.3)}">${fmt(splitNet*0.3)}</b> · 卡姐 30% <b class="${cls(splitNet*0.3)}">${fmt(splitNet*0.3)}</b><br>` +
+  `<span style="opacity:.8">不含 Eagle 業績獎金（合計 ${fmt(bonusTotal)}）</span>`;
 document.getElementById("brNote").textContent = `BR ${fmt(20000+(ownNet+tournNet)*0.4)}（起始 20,000，只計自己的 CASH＋錦標賽 40%）`;
 const _allDates=[...DATA.cash,...DATA.own_cash,...DATA.tournament].map(r=>r.date).sort();
 document.getElementById("subInfo").textContent=
@@ -256,14 +259,14 @@ const dec = months[_lastM]||{cash:0};
 document.getElementById("monthBonus").innerHTML = `<span class="pos">${fmt(bonus(dec.cash))}</span>`;
 const nextTier = dec.cash<10000?10000:(dec.cash<50000?50000:(dec.cash<100000?100000:null));
 document.getElementById("monthNote").textContent =
-  `${_lastM} 現金桌營利 ${fmt(dec.cash)}` + (nextTier?`，距離下一級距 ${money(nextTier)} 還差 ${money(nextTier-dec.cash)}。`:"，已達最高級距。");
+  `${_lastM} Eagle 營利 ${fmt(dec.cash)}` + (nextTier?`，距離下一級距 ${money(nextTier)} 還差 ${money(nextTier-dec.cash)}。`:"，已達最高級距。");
 
 const cashHours=sum(DATA.cash.map(r=>r.hours||0)), ownHours=sum(DATA.own_cash.map(r=>r.hours||0));
 const wins=DATA.cash.filter(r=>r.net>0).length, losses=DATA.cash.filter(r=>r.net<0).length;
 const ownWins=DATA.own_cash.filter(r=>r.net>0).length;
 const cashes=DATA.tournament.filter(r=>r.prize>0).length;
 document.getElementById("kpis").innerHTML = `
- <div class="card kpi"><div class="label">現金桌 Cash（業績獎金）</div><div class="value ${cls(cashNet)}">${fmt(cashNet)}</div>
+ <div class="card kpi"><div class="label">Eagle（業績獎金）</div><div class="value ${cls(cashNet)}">${fmt(cashNet)}</div>
   <p>${DATA.cash.length} 場 · ${cashHours} 小時 · 時薪約 ${money(cashNet/cashHours)}<br>${wins} 勝 ${losses} 敗 ${DATA.cash.length-wins-losses} 平 · 獎金合計 ${fmt(bonusTotal)}</p></div>
  <div class="card kpi"><div class="label">自己的 CASH（40%）</div><div class="value ${cls(ownNet)}">${fmt(ownNet)}</div>
   <p>${DATA.own_cash.length} 場 · ${ownHours} 小時 · 勝場 ${ownWins}<br>我 ${fmt(ownNet*0.4)} · 老大／卡姐各 ${fmt(ownNet*0.3)}</p></div>
@@ -277,9 +280,9 @@ document.getElementById("monthBars").innerHTML = monthKeys.map(m=>{
   return `<div class="bar-row"><span>${m}</span><div class="bar-track"><div class="bar ${v<0?"negbar":""}" style="${style}"></div></div><span class="${cls(v)}">${fmt(v)}</span></div>`;
 }).join("");
 document.getElementById("monthTable").innerHTML =
- `<tr><th>月份</th><th>現金桌</th><th>業績獎金</th><th>自己的 CASH</th><th>錦標賽</th></tr>` +
- monthKeys.map(m=>`<tr><td data-label="月份">${m}</td><td data-label="現金桌" class="${cls(months[m].cash)}">${fmt(months[m].cash)}</td><td data-label="業績獎金" class="pos">${fmt(bonus(months[m].cash))}</td><td data-label="自己的 CASH" class="${cls(months[m].own)}">${fmt(months[m].own)}</td><td data-label="錦標賽" class="${cls(months[m].tourn)}">${fmt(months[m].tourn)}</td></tr>`).join("") +
- `<tr><td data-label="月份"><b>合計</b></td><td data-label="現金桌"><b>${fmt(cashNet)}</b></td><td data-label="業績獎金"><b>${fmt(bonusTotal)}</b></td><td data-label="自己的 CASH"><b>${fmt(ownNet)}</b></td><td data-label="錦標賽"><b>${fmt(tournNet)}</b></td></tr>`;
+ `<tr><th>月份</th><th>Eagle</th><th>業績獎金</th><th>自己的 CASH</th><th>錦標賽</th></tr>` +
+ monthKeys.map(m=>`<tr><td data-label="月份">${m}</td><td data-label="Eagle" class="${cls(months[m].cash)}">${fmt(months[m].cash)}</td><td data-label="業績獎金" class="pos">${fmt(bonus(months[m].cash))}</td><td data-label="自己的 CASH" class="${cls(months[m].own)}">${fmt(months[m].own)}</td><td data-label="錦標賽" class="${cls(months[m].tourn)}">${fmt(months[m].tourn)}</td></tr>`).join("") +
+ `<tr><td data-label="月份"><b>合計</b></td><td data-label="Eagle"><b>${fmt(cashNet)}</b></td><td data-label="業績獎金"><b>${fmt(bonusTotal)}</b></td><td data-label="自己的 CASH"><b>${fmt(ownNet)}</b></td><td data-label="錦標賽"><b>${fmt(tournNet)}</b></td></tr>`;
 
 
 // cumulative line chart
@@ -294,12 +297,11 @@ const bonusEvents=monthKeys.filter(m=>months[m].cashN>0).map(m=>{
   const dates=DATA.cash.filter(r=>r.date.startsWith(m)).map(r=>r.date).sort();
   return {date:dates[dates.length-1],delta:bonus(months[m].cash)};
 });
-const mySeries=[{name:"我的總盈虧",color:"#d4af37",points:cumSeries([
+const mySeries=[{name:"我的總盈虧（40%）",color:"#d4af37",points:cumSeries([
   ...DATA.own_cash.map(r=>({date:r.date,delta:r.net*0.4})),
-  ...DATA.tournament.map(r=>({date:r.date,delta:r.net*0.4})),
-  ...bonusEvents])}];
+  ...DATA.tournament.map(r=>({date:r.date,delta:r.net*0.4}))])}];
 const catSeries=[
- {name:"現金桌 Cash",color:"#3ddc97",points:cumSeries(DATA.cash.map(r=>({date:r.date,delta:r.net})))},
+ {name:"Eagle",color:"#3ddc97",points:cumSeries(DATA.cash.map(r=>({date:r.date,delta:r.net})))},
  {name:"自己的 CASH",color:"#ff7a7a",points:cumSeries(DATA.own_cash.map(r=>({date:r.date,delta:r.net})))},
  {name:"錦標賽",color:"#6ab8ff",points:cumSeries(DATA.tournament.map(r=>({date:r.date,delta:r.net})))}
 ];
@@ -376,7 +378,7 @@ document.getElementById("venueTable").innerHTML =
 
 // records
 const records=[
- ...DATA.cash.map(r=>({id:r.id,cat:"cash",catName:"現金桌",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:null})),
+ ...DATA.cash.map(r=>({id:r.id,cat:"cash",catName:"Eagle",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:null})),
  ...DATA.own_cash.map(r=>({id:r.id,cat:"own",catName:"自己的CASH",date:r.date,name:r.venue,level:r.level,buy:r.buy_in,out:r.cash_out,net:r.net,hours:r.hours,my:r.net*0.4})),
  ...DATA.tournament.map(r=>({id:r.id,cat:"tourn",catName:"錦標賽",date:r.date,name:r.name+"（"+r.venue+"）",level:"",buy:r.cost,out:r.prize,net:r.net,hours:null,my:r.net*0.4}))
 ].sort((a,b)=>b.date.localeCompare(a.date));
@@ -435,7 +437,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v17 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v18 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -588,7 +590,7 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v17 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v18 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
