@@ -103,18 +103,26 @@ button,input,select{min-height:44px}
  table.cardtable td:first-child{font-weight:700}
 }
 
+
+.rec{border-bottom:1px solid rgba(107,90,42,.55)}
+.rec-head{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--text);border:0;border-radius:0;padding:10px 2px;min-height:44px;text-align:left;font-weight:400}
+.rec-date{color:var(--muted);font-size:13px;flex:0 0 46px}
+.rec-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.rec-cat{color:var(--gold);font-size:12px;flex:0 0 auto}
+.rec-net{font-weight:800;font-size:16px;flex:0 0 auto}
+.rec-arrow{color:var(--muted);transition:transform .2s;flex:0 0 auto}
+.rec.open .rec-arrow{transform:rotate(180deg)}
+.rec-detail{display:none;padding:2px 2px 12px 56px;color:var(--muted);font-size:14px;line-height:1.9}
+.rec.open .rec-detail{display:block}
+.rec-detail b{color:var(--text);font-weight:600}
+#toBottom{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div><div class="eyebrow">GODS OF POKER · GOP STYLE</div><h1>德州撲克<span>成績</span></h1><div class="sub" id="subInfo">金額 TWD</div></div>
-  <div><button id="addBtn">＋ 新增紀錄</button> <button id="installBtn">安裝 App</button> <button class="ghost" id="helpBtn">安裝方式</button></div>
 </header>
-<div class="card" id="installHelp">
-  <h2>加入主畫面</h2>
-  <p class="note">iPhone：用 Safari 開啟此頁 → 點「分享」→「加入主畫面」。<br>Android／電腦 Chrome：點「安裝 App」，或瀏覽器選單中的「安裝應用程式／加入主畫面」。</p>
-</div>
 
 <section class="hero">
   <div class="card"><div class="label">我的總盈虧</div><div class="big" id="myTotal"></div>
@@ -136,7 +144,7 @@ button,input,select{min-height:44px}
     <button id="sortBtn" class="ghost">日期：新到舊</button>
   </div>
   <p class="note" id="recSummary"></p>
-  <div class="scroll"><table id="recTable" class="cardtable"></table></div>
+  <div id="recTable"></div>
   <div style="text-align:center;margin-top:12px"><button id="moreBtn" class="ghost">顯示更多</button></div>
 </section>
 
@@ -172,10 +180,10 @@ button,input,select{min-height:44px}
   <div class="scroll"><table id="venueTable" class="cardtable"></table></div>
   <p class="note">場次少的場地僅供參考。</p></section>
 
-<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v20</span></footer>
+<footer>資料存在你的 GitHub 專案 · 在 App 新增／編輯後自動更新<br>新增／編輯紀錄請告訴布丁，布丁會幫你更新。<br><span id="verInfo">版本 v21</span></footer>
 </div>
 
-<button id="fab" aria-label="新增紀錄">＋</button>
+<button id="toBottom" aria-label="到底部">↓ 到底部</button>
 <div class="modal" id="editorModal" hidden>
  <div class="sheet">
   <h2 id="editorTitle">新增紀錄</h2>
@@ -397,8 +405,8 @@ function renderRecords(){
   mb.style.display=rows.length>10?"":"none";
   mb.textContent=showAll?"收起，只看最近 10 筆":`顯示全部 ${rows.length} 筆`;
   document.getElementById("recTable").innerHTML=
-   `<tr><th>日期</th><th>類別</th><th>場地／賽事</th><th>級別</th><th>買入／成本</th><th>離桌／獎金</th><th>淨盈虧</th><th>我的部分</th><th>操作</th></tr>`+
-   shown.map(r=>`<tr><td data-label="日期">${r.date}</td><td data-label="類別">${r.catName}</td><td data-label="場地／賽事">${r.name??""}</td><td data-label="級別">${r.level??""}</td><td data-label="買入／成本">${money(r.buy||0)}</td><td data-label="離桌／獎金">${money(r.out||0)}</td><td data-label="淨盈虧" class="${cls(r.net)}">${fmt(r.net)}</td><td data-label="我的部分">${r.my===null?"獎金月結":fmt(r.my)}</td><td data-label="操作" class="rowBtns"><button onclick="editRecord('${r.cat}',${r.id})">編輯</button><button onclick="deleteRecord('${r.cat}',${r.id})">刪除</button></td></tr>`).join("");
+   shown.map(r=>`<div class="rec"><button class="rec-head" onclick="this.parentElement.classList.toggle('open')"><span class="rec-date">${r.date.slice(5)}</span><span class="rec-name">${r.name??""}</span><span class="rec-cat">${r.catName}</span><span class="rec-net ${cls(r.net)}">${fmt(r.net)}</span><span class="rec-arrow">▾</span></button>`+
+   `<div class="rec-detail">日期 <b>${r.date}</b>${r.level?` · 級別 <b>${r.level}</b>`:""}<br>買入／成本 <b>${money(r.buy||0)}</b> · 離桌／獎金 <b>${money(r.out||0)}</b>${r.hours?` · 時數 <b>${r.hours}</b>`:""}<br>淨盈虧 <b class="${cls(r.net)}">${fmt(r.net)}</b> · 我的部分 <b>${r.my===null?"獎金月結":fmt(r.my)}</b></div></div>`).join("");
 }
 document.querySelectorAll("#filters button[data-cat]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#filters button[data-cat]").forEach(x=>x.classList.remove("active"));
@@ -438,7 +446,7 @@ function getToken(){
 function setToken(v){
   memoryToken=v;
   const _el=document.getElementById("verInfo");
-  if(_el) _el.textContent="版本 v20 · 鑰匙狀態：已設定";
+  if(_el) _el.textContent="版本 v21 · 鑰匙狀態：已設定";
   try{localStorage.setItem("poker_gh_token",v);}catch(e){}
   document.cookie="poker_gh_token="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax; Secure";
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -536,8 +544,8 @@ function openEditor(rec,catKey){
   $("editorModal").hidden=false;
 }
 $("editorCancel").onclick=()=>$("editorModal").hidden=true;
-$("addBtn").onclick=()=>needToken(()=>openEditor(null,"cash"));
-$("fab").onclick=()=>needToken(()=>openEditor(null,"cash"));
+
+document.getElementById("toBottom").onclick=()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 window.editRecord=(cat,id)=>needToken(()=>{
   const key=CATKEY[cat];
   const rec=DATA[key].find(r=>r.id===id);
@@ -591,20 +599,12 @@ $("editorSave").onclick=async()=>{
 
 loadToken().then(t=>{
   const el=document.getElementById("verInfo");
-  if(el) el.textContent="版本 v20 · 鑰匙狀態："+(t?"已設定":"未設定");
+  if(el) el.textContent="版本 v21 · 鑰匙狀態："+(t?"已設定":"未設定");
 });
 
 // PWA install
 let deferred=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
-document.getElementById("installBtn").onclick=async()=>{
-  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}
-  else document.getElementById("installHelp").style.display="block";
-};
-document.getElementById("helpBtn").onclick=()=>{
-  const el=document.getElementById("installHelp");
-  el.style.display=el.style.display==="block"?"none":"block";
-};
 if("serviceWorker" in navigator){
   let refreshing=false;
   const hadController=!!navigator.serviceWorker.controller;
